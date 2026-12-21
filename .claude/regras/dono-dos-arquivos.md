@@ -7,6 +7,7 @@ Cada arquivo tem um dono. Para mudar arquivo de outro dono, peça a ele pelo md 
 | `src/app/`, `src/components/`, `src/constants/`, `app.json`, `eas.json` | desenvolvedor |
 | `src/lib/` | desenvolvedor (o engenheiro-qualidade pode extrair lógica pura para testar, sem mudar comportamento) |
 | `testes/`, `scripts/conferir-*`, `scripts` do `package.json`, `docs/checklist-lancamento.md` | engenheiro-qualidade |
+| `scripts/conferir-privacidade.mjs`, `testes/privacidade.test.ts`, `.claude/privado/` | seguranca-informacao |
 | `docs/acessibilidade.md` e especificações de funções em `docs/` | designer-ux-acessibilidade |
 | `docs/equipe-produto.md`, `README.md`, `AGENTS.md`, `.claude/equipe/README.md` | desenvolvedor |
 | `.claude/equipe/<agente>.md` | o próprio agente (o desenvolvedor escreve as tarefas) |

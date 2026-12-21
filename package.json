@@ -54,7 +54,8 @@
     "tipos": "tsc --noEmit && tsc --noEmit -p testes",
     "conferir-dados": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/converter-blivre.mjs --conferir && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/conferir-temas.mjs --conferir",
     "conferir-manifesto": "node scripts/conferir-manifesto.mjs",
-    "verificar": "npm run tipos && npm run lint && npm test && npm run conferir-dados"
+    "conferir-privacidade": "node scripts/conferir-privacidade.mjs",
+    "verificar": "npm run tipos && npm run lint && npm test && npm run conferir-dados && npm run conferir-privacidade"
   },
   "private": true
 }
