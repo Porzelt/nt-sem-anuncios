@@ -29,21 +29,22 @@ Retenção de 30 dias, nota média, falhas/ANRs abaixo dos limites do Google Pla
 - Ouvir o capítulo com a voz do Android (`expo-speech`, offline). Conferir antes se acrescenta permissão ao manifesto.
 - Planos de leitura (contrataria o curador-conteudo-biblico).
 - Destaques e favoritos (adiado no PROJETO.md; exige tabelas SQLite e teste de migração).
-- Backup do progresso: conferir se o backup automático do Android cobre o banco do `expo-sqlite`.
+- Backup do progresso: testar em aparelho a restauração pelo backup automático do Android (pela configuração, deve cobrir o banco do `expo-sqlite`).
 - README cita SDK 57; atualizar para 58.
 
 ## Em andamento
-- **1.5.0:** código pronto e commitado, testado pelo usuário no celular pelo Expo Go. Falta o build e o roteiro completo de `docs/checklist-lancamento.md`. `app.json` ainda está em 1.4.1 (11).
+- **1.5.0:** código pronto e commitado, testado pelo usuário no celular pelo Expo Go. `app.json` em 1.5.0; o EAS soma o versionCode (12) no build. Falta conferir o manifesto do .aab, passar pelo teste interno e cumprir `docs/checklist-lancamento.md`.
 - **Regra de avaliação nova:** aprovada pelo usuário e implementada na 1.5.0 (`docs/regra-avaliacao.md`). Falta avisar o diretor-marketing (`docs/marketing.md` ainda cita os marcos de 3, 14 e 50 dias) e conferir pela faixa de teste interno.
 
 ## Próximos passos
-1. Propor ao usuário o texto novo de `docs/privacidade.html`.
-2. Com OK do usuário: subir a versão no `app.json` (1.5.0, versionCode 12), gerar o build e seguir o checklist.
-3. Pedir ao usuário a decisão sobre o botão "Capítulo anterior" (item L11 da auditoria).
-4. Com o designer, preparar para o usuário a decisão sobre as três funções do backlog, com a opinião do diretor-marketing sobre qual atrai mais.
+1. Com o diretor-marketing: trocar em `docs/loja-textos.md` "Seu progresso fica salvo apenas no seu celular" por "Seu progresso fica salvo no seu celular, e nós não temos acesso a ele"; o usuário atualiza na Play Console.
+2. Seguir o checklist com o .aab da 1.5.0: manifesto, teste interno (lembrete e janela de avaliação), teste fechado, produção.
+3. Depois do lançamento: `npx expo install --check` aponta atualizações do SDK 58 (React Native 0.88.2, expo 58.1); atualizar e testar em versão própria.
+4. Pedir ao usuário a decisão sobre o botão "Capítulo anterior" (item L11 da auditoria).
+5. Com o designer, preparar para o usuário a decisão sobre as três funções do backlog, com a opinião do diretor-marketing sobre qual atrai mais.
 
 ## Decisões e notas
-- `docs/privacidade.html` não cita os dias de leitura/uso guardados no celular nem a permissão de notificação do lembrete. Página pública: propor o texto ao usuário antes de lançar a 1.5.0.
+- Backup do Android: o manifesto gerado tem `allowBackup="true"` (padrão do Expo) e o banco do `expo-sqlite` fica em `filesDir`, que o backup inclui. O progresso pode ir para a conta Google do usuário; não testado em aparelho. Por isso "nunca sai do aparelho" estava errado na política.
 - 1.5.0: o modo de um item por versículo vale **só com leitor de tela ligado** (a especificação permitia usar também no "Um por linha"; menos risco). Ficaram de fora, por serem de baixa ou média gravidade: B4, B5, O2, X2 e L11 (botão "Capítulo anterior", precisa de OK).
 - Com `accessibilityActions` 'activate', o Android dispara só `onAccessibilityAction`, não `onPress` (conferido no código do React Native 0.88).
 - O app não roda na web sem trocar `expo-sqlite/kv-store`; dá para ver as telas com um metro.config fora do projeto via `EXPO_OVERRIDE_METRO_CONFIG`.
@@ -53,6 +54,7 @@ Retenção de 30 dias, nota média, falhas/ANRs abaixo dos limites do Google Pla
 - O lembrete muda de 30 em 30 min e não avisa em dia com leitura: o roteiro do checklist testa o lembrete antes de marcar capítulo.
 
 ## Histórico
+- **21/12/2026:** nova política de privacidade aprovada pelo usuário e publicada no mesmo link (ver `PROJETO.md`). Ao mudar o que o app guarda ou pede, atualizar `docs/privacidade.html` e republicar.
 - **21/12/2026:** nova regra de avaliação (3º, 10º e 30º dia de uso, 60 dias entre pedidos, ao voltar da leitura). `npm run verificar`: 101 testes.
 - **21/12/2026:** usuário aprovou a especificação de acessibilidade; 1.5.0 implementada (cores, número proporcional, rótulos, anúncios, alvos de 48 dp, seleção por versículo com TalkBack). Novos: `src/components/versiculo.tsx`, `src/hooks/use-leitor-de-tela.ts`, `src/lib/letra.ts`, `src/lib/fala.ts`, `testes/fala.test.ts`. Telas vistas no navegador, não no celular.
 - **21/12/2026:** revisada e aprovada a entrega do engenheiro. `npm run verificar` rodado de novo na revisão: verde, 94 testes. Corrigida em `docs/checklist-lancamento.md` a ordem do teste do lembrete, que era impossível de cumprir.
