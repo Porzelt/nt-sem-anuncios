@@ -20,3 +20,9 @@ node scripts/converter-blivre.mjs   # regenera assets/texto/ a partir de fonte/
 
 - Rotas ficam em `src/app/` (expo-router); código que não é tela fica fora.
 - `android/` e `ios/` são gerados (CNG). Nunca edite à mão; configure no `app.json`.
+
+## Equipe de produto
+
+Funções, regras, tarefas em andamento e próximos passos de cada agente ficam em
+`.claude/equipe/` (comece pelo `README.md`) e as regras em `.claude/regras/`.
+Leia antes de trabalhar e atualize ao terminar.
