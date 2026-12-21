@@ -1,14 +1,17 @@
 // Converte o VPL da Bíblia Livre (TR) em um JSON por livro do NT.
-// Uso: node scripts/converter-blivre.mjs
+// Uso: node scripts/converter-blivre.mjs [--conferir]
+//   --conferir: não grava nada; só confere se assets/texto/ está igual ao que
+//   seria gerado (usado pelo `npm run verificar`).
 // Entrada: fonte/bliv-tr_vpl.txt (release 2018.2.0 do github.com/blivre/BibliaLivre)
 // Saída:   assets/texto/<id>.json  →  string[][] (capítulos → versículos)
 // Também confere o resultado contra src/lib/livros.ts e aborta se divergir.
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
+const soConferir = process.argv.includes('--conferir');
 const { LIVROS } = await import('../src/lib/livros.ts');
 
 const linhas = readFileSync(join(raiz, 'fonte/bliv-tr_vpl.txt'), 'utf8')
@@ -35,18 +38,22 @@ for (const linha of linhas) {
 
 const erros = [];
 let total = 0;
-mkdirSync(join(raiz, 'assets/texto'), { recursive: true });
+if (!soConferir) mkdirSync(join(raiz, 'assets/texto'), { recursive: true });
 for (const livro of LIVROS) {
   const caps = livros.get(livro.id);
   if (!caps) { erros.push(`${livro.id}: ausente`); continue; }
   if (caps.length !== livro.capitulos) erros.push(`${livro.id}: ${caps.length} capítulos, esperado ${livro.capitulos}`);
   if (caps.some((c) => !c?.length)) erros.push(`${livro.id}: capítulo vazio`);
   total += caps.flat().length;
-  writeFileSync(join(raiz, 'assets/texto', `${livro.id}.json`), JSON.stringify(caps));
+  const arquivo = join(raiz, 'assets/texto', `${livro.id}.json`);
+  if (!soConferir) writeFileSync(arquivo, JSON.stringify(caps));
+  else if (!existsSync(arquivo) || readFileSync(arquivo, 'utf8') !== JSON.stringify(caps)) {
+    erros.push(`${livro.id}: assets/texto/${livro.id}.json difere da fonte (rode sem --conferir para regenerar)`);
+  }
 }
 if (total !== 7957) erros.push(`total de versículos ${total}, esperado 7957`);
 if (erros.length) {
   console.error(erros.join('\n'));
   process.exit(1);
 }
-console.log(`OK: ${LIVROS.length} livros, ${total} versículos.`);
+console.log(`OK: ${LIVROS.length} livros, ${total} versículos${soConferir ? ', assets/texto/ igual à fonte' : ''}.`);

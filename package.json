@@ -49,7 +49,12 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./testes/registrar.mjs --test \"testes/**/*.test.ts\"",
+    "tipos": "tsc --noEmit && tsc --noEmit -p testes",
+    "conferir-dados": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/converter-blivre.mjs --conferir && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/conferir-temas.mjs --conferir",
+    "conferir-manifesto": "node scripts/conferir-manifesto.mjs",
+    "verificar": "npm run tipos && npm run lint && npm test && npm run conferir-dados"
   },
   "private": true
 }

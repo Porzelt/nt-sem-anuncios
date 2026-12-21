@@ -1,8 +1,9 @@
 // Confere as referências de src/lib/temas.ts contra o texto e gera
 // docs/revisao-temas.md (temas com o texto completo, para revisão humana).
-// Uso: node scripts/conferir-temas.mjs
+// Uso: node scripts/conferir-temas.mjs [--conferir]
+//   --conferir: não grava; falha se docs/revisao-temas.md estiver desatualizado.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,5 +44,14 @@ if (erros.length) {
   console.error(erros.join('\n'));
   process.exit(1);
 }
-writeFileSync(join(raiz, 'docs/revisao-temas.md'), linhas.join('\n'));
-console.log(`OK: ${TEMAS.length} temas, ${total} passagens válidas. Revisão em docs/revisao-temas.md`);
+const revisao = join(raiz, 'docs/revisao-temas.md');
+if (process.argv.includes('--conferir')) {
+  if (!existsSync(revisao) || readFileSync(revisao, 'utf8') !== linhas.join('\n')) {
+    console.error('docs/revisao-temas.md desatualizado: rode node scripts/conferir-temas.mjs');
+    process.exit(1);
+  }
+  console.log(`OK: ${TEMAS.length} temas, ${total} passagens válidas, docs/revisao-temas.md em dia.`);
+} else {
+  writeFileSync(revisao, linhas.join('\n'));
+  console.log(`OK: ${TEMAS.length} temas, ${total} passagens válidas. Revisão em docs/revisao-temas.md`);
+}
