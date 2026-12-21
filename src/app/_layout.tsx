@@ -47,7 +47,11 @@ export default function RootLayout() {
 function BotaoAjustes() {
   const router = useRouter();
   return (
-    <Pressable hitSlop={12} accessibilityLabel="Ajustes de leitura" onPress={() => router.push('/ajustes')}>
+    <Pressable
+      hitSlop={12}
+      accessibilityRole="button"
+      accessibilityLabel="Ajustes de leitura"
+      onPress={() => router.push('/ajustes')}>
       <ThemedText type="smallBold" style={{ fontSize: 18 }}>
         Aa
       </ThemedText>

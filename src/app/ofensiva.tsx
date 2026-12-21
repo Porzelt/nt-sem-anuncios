@@ -10,6 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { FonteLeitura, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { diaPorExtenso } from '@/lib/fala';
 import { lerLembrete } from '@/lib/lembrete';
 import {
   calendarioRecente,
@@ -60,6 +61,13 @@ export default function TelaOfensiva() {
     <ThemedView style={styles.tela}>
       <ScrollView contentContainerStyle={styles.conteudo}>
         <View
+          accessible
+          accessibilityLabel={[
+            ofensiva.atual === 1 ? '1 dia seguido' : `${ofensiva.atual} dias seguidos`,
+            ...(marcoAtual ? [`Marco: ${marcoAtual.nome}`] : []),
+            status.replace(' ✓', ''),
+            `Recorde: ${ofensiva.recorde} ${ofensiva.recorde === 1 ? 'dia' : 'dias'}`,
+          ].join('. ')}
           style={[
             styles.destaque,
             { backgroundColor: theme.backgroundElement, borderColor: marcoAtual?.cor ?? 'transparent' },
@@ -70,8 +78,11 @@ export default function TelaOfensiva() {
             {ofensiva.atual === 1 ? 'DIA SEGUIDO' : 'DIAS SEGUIDOS'}
           </ThemedText>
           {marcoAtual && (
-            <ThemedText type="smallBold" style={{ color: marcoAtual.cor }}>
-              {`✦ ${marcoAtual.nome}`}
+            <ThemedText type="smallBold">
+              <ThemedText type="smallBold" style={{ color: marcoAtual.cor }}>
+                {'✦ '}
+              </ThemedText>
+              {marcoAtual.nome}
             </ThemedText>
           )}
           <ThemedText type="small" style={{ color: ofensiva.leuHoje ? theme.lidoTexto : theme.textSecondary }}>
@@ -82,15 +93,13 @@ export default function TelaOfensiva() {
           </ThemedText>
         </View>
 
-        <ThemedText type="smallBold" themeColor="textSecondary" style={styles.secao}>
+        <ThemedText accessibilityRole="header" type="smallBold" themeColor="textSecondary" style={styles.secao}>
           PRÓXIMO MARCO
         </ThemedText>
         {proximo ? (
           <View style={styles.bloco}>
             <View style={styles.linha}>
-              <ThemedText type="smallBold" style={{ color: proximo.cor }}>
-                {proximo.nome}
-              </ThemedText>
+              <ThemedText type="smallBold">{proximo.nome}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 {proximo.dias - ofensiva.atual === 1 ? 'falta 1 dia' : `faltam ${proximo.dias - ofensiva.atual} dias`}
               </ThemedText>
@@ -101,7 +110,7 @@ export default function TelaOfensiva() {
           <ThemedText>Você passou por todos os marcos. Que caminhada!</ThemedText>
         )}
 
-        <ThemedText type="smallBold" themeColor="textSecondary" style={styles.secao}>
+        <ThemedText accessibilityRole="header" type="smallBold" themeColor="textSecondary" style={styles.secao}>
           MARCOS
         </ThemedText>
         <View style={styles.marcos}>
@@ -110,16 +119,16 @@ export default function TelaOfensiva() {
             return (
               <View
                 key={m.dias}
+                accessible
                 accessibilityLabel={`${m.nome}${conquistado ? ', conquistado' : ''}`}
                 style={[
                   styles.marco,
                   {
                     backgroundColor: theme.backgroundElement,
                     borderColor: conquistado ? m.cor : 'transparent',
-                    opacity: conquistado ? 1 : 0.55,
                   },
                 ]}>
-                <ThemedText type="smallBold" style={{ color: conquistado ? m.cor : theme.textSecondary }}>
+                <ThemedText type="smallBold" themeColor={conquistado ? 'text' : 'textSecondary'}>
                   {conquistado ? `✓ ${m.nome}` : m.nome}
                 </ThemedText>
               </View>
@@ -130,13 +139,18 @@ export default function TelaOfensiva() {
           Os marcos conquistados contam pelo seu recorde.
         </ThemedText>
 
-        <ThemedText type="smallBold" themeColor="textSecondary" style={styles.secao}>
+        <ThemedText accessibilityRole="header" type="smallBold" themeColor="textSecondary" style={styles.secao}>
           ÚLTIMAS SEMANAS
         </ThemedText>
         <View style={styles.calendario}>
           <View style={styles.semana}>
             {DIAS_DA_SEMANA.map((d, i) => (
-              <ThemedText key={i} type="small" themeColor="textSecondary" style={styles.cabecalhoDia}>
+              <ThemedText
+                key={i}
+                importantForAccessibility="no"
+                type="small"
+                themeColor="textSecondary"
+                style={styles.cabecalhoDia}>
                 {d}
               </ThemedText>
             ))}
@@ -146,7 +160,8 @@ export default function TelaOfensiva() {
               {semana.map((d) => (
                 <View
                   key={d.dia}
-                  accessibilityLabel={`${d.dia}${d.leu ? ', com leitura' : ''}${d.hoje ? ', hoje' : ''}`}
+                  accessible
+                  accessibilityLabel={`${diaPorExtenso(d.dia)}${d.leu ? ', com leitura' : ''}${d.hoje ? ', hoje' : ''}`}
                   style={[
                     styles.dia,
                     d.leu && { backgroundColor: theme.lido },
@@ -167,7 +182,7 @@ export default function TelaOfensiva() {
           Dias em verde tiveram pelo menos um capítulo marcado como lido.
         </ThemedText>
 
-        <ThemedText type="smallBold" themeColor="textSecondary" style={styles.secao}>
+        <ThemedText accessibilityRole="header" type="smallBold" themeColor="textSecondary" style={styles.secao}>
           COMO FUNCIONA
         </ThemedText>
         <ThemedText>
@@ -176,7 +191,7 @@ export default function TelaOfensiva() {
           sequência recomeça (o recorde continua guardado).
         </ThemedText>
 
-        <ThemedText type="smallBold" themeColor="textSecondary" style={styles.secao}>
+        <ThemedText accessibilityRole="header" type="smallBold" themeColor="textSecondary" style={styles.secao}>
           LEMBRETE DIÁRIO
         </ThemedText>
         <ThemedText>
@@ -185,6 +200,7 @@ export default function TelaOfensiva() {
             : 'Desligado. Um lembrete por dia ajuda a manter a sequência.'}
         </ThemedText>
         <Pressable
+          accessibilityRole="button"
           style={({ pressed }) => [
             styles.botao,
             { backgroundColor: pressed ? theme.backgroundSelected : theme.backgroundElement },
@@ -230,10 +246,10 @@ const styles = StyleSheet.create({
   },
   calendario: { gap: Spacing.one, alignSelf: 'flex-start' },
   semana: { flexDirection: 'row', gap: Spacing.one },
-  cabecalhoDia: { width: TAMANHO_DIA, textAlign: 'center' },
+  cabecalhoDia: { minWidth: TAMANHO_DIA, textAlign: 'center' },
   dia: {
-    width: TAMANHO_DIA,
-    height: TAMANHO_DIA,
+    minWidth: TAMANHO_DIA,
+    minHeight: TAMANHO_DIA,
     borderRadius: TAMANHO_DIA / 2,
     alignItems: 'center',
     justifyContent: 'center',

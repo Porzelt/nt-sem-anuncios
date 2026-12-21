@@ -42,6 +42,11 @@ export default function Capitulos() {
             return (
               <Pressable
                 key={n}
+                accessibilityRole="button"
+                accessibilityActions={[{ name: 'longpress', label: lido ? 'Desmarcar como lido' : 'Marcar como lido' }]}
+                onAccessibilityAction={(e) => {
+                  if (e.nativeEvent.actionName === 'longpress') alternar(n);
+                }}
                 accessibilityLabel={`Capítulo ${n}${lido ? ', lido' : ''}`}
                 style={({ pressed }) => [
                   styles.celula,
@@ -70,8 +75,9 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   celula: {
-    width: 56,
-    height: 56,
+    minWidth: 56,
+    minHeight: 56,
+    paddingHorizontal: Spacing.one,
     borderRadius: Spacing.two,
     alignItems: 'center',
     justifyContent: 'center',

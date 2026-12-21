@@ -1,8 +1,9 @@
 import * as Clipboard from 'expo-clipboard';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   FlatList,
   Linking,
   Pressable,
@@ -22,11 +23,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { Versiculo } from '@/components/versiculo';
 import { Spacing } from '@/constants/theme';
 import { useFonteLeitura } from '@/hooks/use-fonte-leitura';
+import { useLeitorDeTela } from '@/hooks/use-leitor-de-tela';
 import { useTheme } from '@/hooks/use-theme';
+import { registrarUso } from '@/lib/avaliacao';
 import { semColchetes } from '@/lib/busca';
 import { faixaDeVersiculos, montarCitacao } from '@/lib/citacao';
+import { tamanhoNumero } from '@/lib/letra';
 import { assinaturaVersiculo } from '@/lib/loja';
 import { buscarLivro, LIVROS, separarAcrescimos } from '@/lib/livros';
 import { alternarLido, capitulosLidos, marcarLido } from '@/lib/lidos';
@@ -34,6 +39,9 @@ import { ajustarPosicaoAoAlternar, capituloSeguinte, salvarPosicao } from '@/lib
 import { usePreferencias } from '@/lib/preferencias';
 import { carregarLivro } from '@/lib/texto';
 import { deveMostrarDicaPinca, registrarDicaPinca } from '@/lib/dicas';
+
+// Constante: um [] novo a cada renderização redesenharia todos os versículos.
+const NENHUM: number[] = [];
 
 export default function Leitura() {
   useKeepAwake();
@@ -56,6 +64,7 @@ export default function Leitura() {
   const [lidos, setLidos] = useState(() => capitulosLidos(params.livro));
   const lista = useRef<FlatList<string[]>>(null);
   const { linkNoCompartilhar } = usePreferencias();
+  const leitorDeTela = useLeitorDeTela();
 
   // Dica da pinça: nas 3 primeiras vezes que a pessoa tenta aumentar a letra
   // com dois dedos, uma faixa explica que o tamanho da letra fica no Aa do topo.
@@ -76,9 +85,39 @@ export default function Leitura() {
 
   useEffect(() => {
     if (!aviso) return;
-    const t = setTimeout(() => setAviso(''), 1800);
+    if (leitorDeTela) AccessibilityInfo.announceForAccessibility(aviso.replace(' ✓', ''));
+    const t = setTimeout(() => setAviso(''), leitorDeTela ? 4000 : 1800);
     return () => clearTimeout(t);
-  }, [aviso]);
+  }, [aviso, leitorDeTela]);
+
+  // Diz ao leitor de tela o que mudou na seleção ou de capítulo.
+  const anterior = useRef({ capitulo, quantos: 0 });
+  const anunciar = useEffectEvent(() => {
+    const antes = anterior.current;
+    const quantos = selecionados.length;
+    anterior.current = { capitulo, quantos };
+    if (!leitorDeTela || !livro) return;
+    let texto = '';
+    if (capitulo !== antes.capitulo) texto = `${livro.nome} ${capitulo}`;
+    else if (quantos === antes.quantos || aviso) return;
+    else if (quantos === 0) texto = 'Seleção limpa';
+    else if (quantos === 1 && antes.quantos === 0)
+      texto = `Versículo ${selecionados[0]} selecionado. Opções no fim da tela.`;
+    else texto = quantos === 1 ? '1 versículo selecionado' : `${quantos} versículos selecionados`;
+    AccessibilityInfo.announceForAccessibility(texto);
+  });
+  useEffect(() => {
+    anunciar();
+  }, [capitulo, selecionados]);
+
+  // Cada dia em que um capítulo é aberto conta para o pedido de avaliação.
+  useEffect(() => registrarUso(), [capitulo]);
+
+  const alternar = useCallback((numero: number) => {
+    setSelecionados((atual) =>
+      atual.includes(numero) ? atual.filter((n) => n !== numero) : [...atual, numero],
+    );
+  }, []);
 
   // Ao girar a tela a largura muda e o deslocamento antigo apontaria para
   // outro ponto: realinha a página no capítulo atual.
@@ -136,12 +175,6 @@ export default function Leitura() {
     setLidos(capitulosLidos(livro!.id));
   }
 
-  function alternar(numero: number) {
-    setSelecionados((atual) =>
-      atual.includes(numero) ? atual.filter((n) => n !== numero) : [...atual, numero],
-    );
-  }
-
   const citacao = () => montarCitacao(livro.nome, capitulo, texto[capitulo - 1], selecionados);
 
   async function copiar() {
@@ -174,8 +207,9 @@ export default function Leitura() {
             texto.length > 1
               ? () => (
                   <Pressable
-                    hitSlop={8}
-                    accessibilityLabel="Escolher capítulo"
+                    hitSlop={12}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${livro.nome} ${capitulo}. Escolher capítulo`}
                     onPress={() => router.dismissTo(`/${livro.id}`)}>
                     <ThemedText type="smallBold" style={styles.tituloTopo}>
                       {`${livro.nome} ${capitulo} ▾`}
@@ -189,7 +223,7 @@ export default function Leitura() {
       <FlatList
         ref={lista}
         data={texto}
-        extraData={[selecionados, lidos]}
+        extraData={[selecionados, lidos, capitulo, leitorDeTela]}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
@@ -201,6 +235,7 @@ export default function Leitura() {
         initialNumToRender={1}
         renderItem={({ item, index }) => {
           const cap = index + 1;
+          const atual = cap === capitulo;
           const rotulo =
             cap < texto.length
               ? `Capítulo ${cap + 1} →`
@@ -208,14 +243,23 @@ export default function Leitura() {
                 ? `${proximoLivro.nome} 1 →`
                 : 'Concluir leitura ✓';
           return (
-            <View style={{ width }}>
+            // As páginas vizinhas já estão montadas, mas fora da tela: o leitor de
+            // tela não deve entrar nelas.
+            <View style={{ width }} importantForAccessibility={atual ? 'auto' : 'no-hide-descendants'}>
               <PaginaCapitulo
                 titulo={`${livro.nome} ${cap}`}
                 versiculos={item}
-                selecionados={cap === capitulo ? selecionados : []}
+                selecionados={atual ? selecionados : NENHUM}
+                porVersiculo={leitorDeTela && atual}
                 versoAlvo={cap === inicial ? versoAlvo : undefined}
                 onToque={alternar}
-                proximo={{ rotulo, acao: () => concluir(cap) }}
+                proximo={{
+                  rotulo,
+                  falado: rotulo.startsWith('Concluir')
+                    ? 'Concluir leitura'
+                    : `Ir para ${rotulo.replace(' →', '')}`,
+                  acao: () => concluir(cap),
+                }}
                 lido={lidos.includes(cap)}
                 onMarcarLido={() => alternarLeitura(cap)}
               />
@@ -239,7 +283,7 @@ export default function Leitura() {
             <ThemedText type="smallBold" style={{ color: theme.tintText, fontSize: 14 }}>
               ↑
             </ThemedText>
-            <ThemedText type="smallBold" style={{ color: theme.tintText, fontSize: 24 }}>
+            <ThemedText type="smallBold" style={{ color: theme.tintText, fontSize: 24, lineHeight: 30 }}>
               Aa
             </ThemedText>
           </Pressable>
@@ -252,7 +296,7 @@ export default function Leitura() {
           </ThemedText>
         </View>
       )}
-      {!dicaAa && (selecionados.length > 0 || aviso) && (
+      {!dicaAa && (selecionados.length > 0 || aviso !== '') && (
         <View
           style={[
             styles.barra,
@@ -262,10 +306,15 @@ export default function Leitura() {
             <ThemedText type="smallBold">{aviso}</ThemedText>
           ) : (
             <>
+              <View style={styles.topoBarra}>
+                <ThemedText type="smallBold" style={styles.referencia}>
+                  {`${livro.nome} ${capitulo}:${faixaDeVersiculos(selecionados)}`}
+                </ThemedText>
+                <BotaoBarra rotulo="✕" falado="Limpar seleção" onPress={() => setSelecionados([])} secundario />
+              </View>
               <BotaoBarra rotulo="Copiar" onPress={copiar} />
               <BotaoBarra rotulo="Compartilhar" onPress={compartilhar} />
               <BotaoBarra rotulo="Pesquisar" onPress={pesquisar} />
-              <BotaoBarra rotulo="✕" onPress={() => setSelecionados([])} secundario />
             </>
           )}
         </View>
@@ -276,16 +325,21 @@ export default function Leitura() {
 
 function BotaoBarra({
   rotulo,
+  falado = rotulo,
   onPress,
   secundario,
 }: {
   rotulo: string;
+  /** Texto para o leitor de tela, quando o rótulo é só um símbolo. */
+  falado?: string;
   onPress: () => void;
   secundario?: boolean;
 }) {
   const theme = useTheme();
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={falado}
       onPress={onPress}
       style={[styles.botaoBarra, !secundario && { backgroundColor: theme.tint }]}>
       <ThemedText type="smallBold" style={{ color: secundario ? theme.textSecondary : theme.tintText }}>
@@ -301,7 +355,9 @@ type PropsPagina = {
   selecionados: number[];
   onToque: (numero: number) => void;
   versoAlvo?: number;
-  proximo?: { rotulo: string; acao: () => void };
+  proximo?: { rotulo: string; falado: string; acao: () => void };
+  /** Cada versículo como item próprio (leitor de tela ligado). */
+  porVersiculo: boolean;
   lido: boolean;
   onMarcarLido: () => void;
 };
@@ -313,6 +369,7 @@ function PaginaCapitulo({
   onToque,
   versoAlvo,
   proximo,
+  porVersiculo,
   lido,
   onMarcarLido,
 }: PropsPagina) {
@@ -338,7 +395,24 @@ function PaginaCapitulo({
     return () => clearTimeout(t);
   }, [destacado]);
 
-  // O capítulo é um único <Text>; para achar a altura do versículo, soma o
+  // Leitor de tela: rola até o versículo da busca e põe o foco nele, uma vez.
+  // As posições chegam em qualquer ordem; espera ter as duas.
+  const versiculoAlvo = useRef<ComponentRef<typeof View>>(null);
+  const posicaoAlvo = useRef<{ bloco?: number; versiculo?: number }>({});
+  const jaFocou = useRef(false);
+  function irAoAlvo(parte: { bloco?: number; versiculo?: number }) {
+    posicaoAlvo.current = { ...posicaoAlvo.current, ...parte };
+    const { bloco, versiculo } = posicaoAlvo.current;
+    if (jaFocou.current || bloco === undefined || versiculo === undefined) return;
+    jaFocou.current = true;
+    rolagem.current?.scrollTo({ y: Math.max(bloco + versiculo - Spacing.three, 0), animated: false });
+    // Espera a rolagem e a troca de tela: antes disso o foco volta ao topo.
+    setTimeout(() => {
+      if (versiculoAlvo.current) AccessibilityInfo.sendAccessibilityEvent(versiculoAlvo.current, 'focus');
+    }, 500);
+  }
+
+  // Sem leitor de tela, o capítulo é um único <Text>; para achar a altura do versículo, soma o
   // comprimento dos versículos anteriores e procura a linha que o contém.
   function aoMedirLinhas(e: TextLayoutEvent) {
     if (!versoAlvo || jaRolou.current) return;
@@ -359,34 +433,58 @@ function PaginaCapitulo({
 
   return (
     <ScrollView ref={rolagem} contentContainerStyle={styles.pagina}>
-      <ThemedText style={[styles.titulo, fonteLeitura.titulo]}>{titulo}</ThemedText>
-      <Text
-        onLayout={(e) => (topoTexto.current = e.nativeEvent.layout.y)}
-        onTextLayout={aoMedirLinhas}
-        style={[corpo, fonteLeitura.regular, { color: theme.text }]}>
-        {versiculos.map((versiculo, i) => {
-          const numero = i + 1;
-          const marcado = selecionados.includes(numero);
-          return (
-            <Text key={i}>
-              <Text
-                onPress={() => onToque(numero)}
-                style={marcado || destacado === numero ? { backgroundColor: theme.selecao } : undefined}>
-                <Text style={[styles.numero, { color: theme.textSecondary }]}>{numero} </Text>
-                {separarAcrescimos(versiculo).map((trecho, j) => (
-                  <Text key={j} style={trecho.acrescimo ? fonteLeitura.italico : undefined}>
-                    {trecho.texto}
-                  </Text>
-                ))}
+      <ThemedText accessibilityRole="header" style={[styles.titulo, fonteLeitura.titulo]}>{titulo}</ThemedText>
+      {porVersiculo ? (
+        <View onLayout={versoAlvo ? (e) => irAoAlvo({ bloco: e.nativeEvent.layout.y }) : undefined}>
+          {versiculos.map((versiculo, i) => {
+            const alvo = versoAlvo === i + 1;
+            return (
+              <Versiculo
+                key={i}
+                numero={i + 1}
+                texto={versiculo}
+                marcado={selecionados.includes(i + 1)}
+                destacado={destacado === i + 1}
+                fonte={fonte}
+                alinhamento={corpo.textAlign}
+                onToque={onToque}
+                ref={alvo ? versiculoAlvo : undefined}
+                onLayout={alvo ? (e) => irAoAlvo({ versiculo: e.nativeEvent.layout.y }) : undefined}
+              />
+            );
+          })}
+        </View>
+      ) : (
+        <Text
+          onLayout={(e) => (topoTexto.current = e.nativeEvent.layout.y)}
+          onTextLayout={aoMedirLinhas}
+          style={[corpo, fonteLeitura.regular, { color: theme.text }]}>
+          {versiculos.map((versiculo, i) => {
+            const numero = i + 1;
+            const marcado = selecionados.includes(numero);
+            return (
+              <Text key={i}>
+                <Text
+                  onPress={() => onToque(numero)}
+                  style={marcado || destacado === numero ? { backgroundColor: theme.selecao } : undefined}>
+                  <Text style={[styles.numero, { fontSize: tamanhoNumero(fonte), color: theme.textSecondary }]}>{numero} </Text>
+                  {separarAcrescimos(versiculo).map((trecho, j) => (
+                    <Text key={j} style={trecho.acrescimo ? fonteLeitura.italico : undefined}>
+                      {trecho.texto}
+                    </Text>
+                  ))}
+                </Text>
+                {i < versiculos.length - 1 ? separador : ''}
               </Text>
-              {i < versiculos.length - 1 ? separador : ''}
-            </Text>
-          );
-        })}
-      </Text>
+            );
+          })}
+        </Text>
+      )}
       <View style={styles.fimCapitulo}>
         <Pressable
-          accessibilityLabel={lido ? 'Desmarcar capítulo como lido' : 'Marcar capítulo como lido'}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: lido }}
+          accessibilityLabel="Capítulo lido"
           style={[styles.botaoFim, { backgroundColor: lido ? theme.lido : theme.backgroundElement }]}
           onPress={onMarcarLido}>
           <ThemedText type="smallBold" style={lido ? { color: theme.lidoTexto } : undefined}>
@@ -395,6 +493,8 @@ function PaginaCapitulo({
         </Pressable>
         {proximo && (
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={proximo.falado}
             style={[styles.botaoFim, { backgroundColor: theme.backgroundElement }]}
             onPress={proximo.acao}>
             <ThemedText type="smallBold">{proximo.rotulo}</ThemedText>
@@ -432,10 +532,7 @@ const styles = StyleSheet.create({
     fontWeight: 'normal',
     marginBottom: Spacing.three,
   },
-  numero: {
-    fontSize: 12,
-    fontWeight: 700,
-  },
+  numero: { fontWeight: 700 },
   tituloTopo: { fontSize: 18, lineHeight: 24 },
   fimCapitulo: {
     marginTop: Spacing.five,
@@ -455,13 +552,20 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'center',
     alignItems: 'center',
     gap: Spacing.two,
     paddingTop: Spacing.three,
     paddingHorizontal: Spacing.three,
   },
+  topoBarra: { width: '100%', flexDirection: 'row', alignItems: 'center' },
+  referencia: { flex: 1 },
   botaoBarra: {
+    minWidth: 48,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     borderRadius: Spacing.two,

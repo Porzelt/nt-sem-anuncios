@@ -8,6 +8,7 @@ import { Spacing } from '@/constants/theme';
 import { useFonteLeitura } from '@/hooks/use-fonte-leitura';
 import { useTheme } from '@/hooks/use-theme';
 import { semColchetes } from '@/lib/busca';
+import { referenciaFalada } from '@/lib/fala';
 import { buscarLivro } from '@/lib/livros';
 import { usePreferencias } from '@/lib/preferencias';
 import { buscarTema } from '@/lib/temas';
@@ -31,6 +32,7 @@ export default function TelaTema() {
           cap,
           de,
           referencia: `${buscarLivro(livro)?.nome} ${cap}:${de}${ate !== de ? `-${ate}` : ''}`,
+          falada: referenciaFalada(buscarLivro(livro)!.nome, cap, de, ate),
           texto: versiculos.map((v) => semColchetes(v)).join(' '),
         };
       }),
@@ -56,6 +58,9 @@ export default function TelaTema() {
         }
         renderItem={({ item }) => (
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${item.falada}. ${item.texto}`}
+            accessibilityHint="Abre o capítulo"
             style={({ pressed }) => [
               styles.cartao,
               { backgroundColor: pressed ? theme.backgroundSelected : theme.backgroundElement },

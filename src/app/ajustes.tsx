@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { SeletorSegmentado } from '@/components/seletor-segmentado';
 import { ThemedText } from '@/components/themed-text';
@@ -9,6 +9,7 @@ import { Spacing } from '@/constants/theme';
 import { useFonteLeitura } from '@/hooks/use-fonte-leitura';
 import { useTheme } from '@/hooks/use-theme';
 import { lerLembrete, salvarLembrete, type Lembrete } from '@/lib/lembrete';
+import { tamanhoNumero } from '@/lib/letra';
 import { abrirAvaliacao, compartilharApp } from '@/lib/loja';
 import {
   FONTE_MAX,
@@ -56,40 +57,49 @@ export default function Ajustes() {
   return (
     <ThemedView style={styles.tela}>
       <ScrollView contentContainerStyle={styles.conteudo}>
-        <ThemedText type="smallBold" themeColor="textSecondary">
+        <ThemedText accessibilityRole="header" type="smallBold" themeColor="textSecondary">
           TEMA
         </ThemedText>
-        <SeletorSegmentado opcoes={TEMAS} valor={tema} onChange={(t) => alterar({ tema: t })} />
+        <SeletorSegmentado rotulo="Tema" opcoes={TEMAS} valor={tema} onChange={(t) => alterar({ tema: t })} />
 
-        <ThemedText type="smallBold" themeColor="textSecondary" style={styles.secao}>
+        <ThemedText accessibilityRole="header" type="smallBold" themeColor="textSecondary" style={styles.secao}>
           TAMANHO DA LETRA
         </ThemedText>
         <View style={styles.linhaFonte}>
           <BotaoFonte delta={-1} rotulo="A−" />
-          <ThemedText themeColor="textSecondary">{fonte}</ThemedText>
+          <ThemedText themeColor="textSecondary" accessibilityLabel={`Tamanho da letra: ${fonte}`}>
+            {fonte}
+          </ThemedText>
           <BotaoFonte delta={1} rotulo="A+" />
         </View>
 
-        <ThemedText type="smallBold" themeColor="textSecondary" style={styles.secao}>
+        <ThemedText accessibilityRole="header" type="smallBold" themeColor="textSecondary" style={styles.secao}>
           FONTE
         </ThemedText>
-        <SeletorSegmentado opcoes={FAMILIAS} valor={familia} onChange={(f) => alterar({ familia: f })} />
+        <SeletorSegmentado
+          rotulo="Fonte"
+          opcoes={FAMILIAS}
+          valor={familia}
+          onChange={(f) => alterar({ familia: f })}
+        />
 
-        <ThemedText type="smallBold" themeColor="textSecondary" style={styles.secao}>
+        <ThemedText accessibilityRole="header" type="smallBold" themeColor="textSecondary" style={styles.secao}>
           VERSÍCULOS
         </ThemedText>
         <SeletorSegmentado
+          rotulo="Versículos"
           opcoes={DIAGRAMACOES}
           valor={diagramacao}
           onChange={(d) => alterar({ diagramacao: d })}
         />
         <SeletorSegmentado
+          rotulo="Alinhamento"
           opcoes={ALINHAMENTOS}
           valor={justificar ? 'justificado' : 'esquerda'}
           onChange={(a) => alterar({ justificar: a === 'justificado' })}
         />
 
-        <ThemedText type="smallBold" themeColor="textSecondary" style={styles.secao}>
+        <ThemedText accessibilityRole="header" type="smallBold" themeColor="textSecondary" style={styles.secao}>
           PRÉVIA
         </ThemedText>
         <Text
@@ -102,19 +112,20 @@ export default function Ajustes() {
               textAlign: justificar ? 'justify' : 'left',
             },
           ]}>
-          <Text style={[styles.numero, { color: theme.textSecondary }]}>1 </Text>
+          <Text style={[styles.numero, { fontSize: tamanhoNumero(fonte), color: theme.textSecondary }]}>1 </Text>
           No princípio era a Palavra, e a Palavra estava junto de Deus, e a Palavra era Deus.
           {diagramacao === 'linhas' ? '\n' : ' '}
-          <Text style={[styles.numero, { color: theme.textSecondary }]}>2 </Text>
+          <Text style={[styles.numero, { fontSize: tamanhoNumero(fonte), color: theme.textSecondary }]}>2 </Text>
           Esta estava no princípio junto de Deus.
         </Text>
 
         <SecaoLembrete />
 
-        <ThemedText type="smallBold" themeColor="textSecondary" style={styles.secao}>
+        <ThemedText accessibilityRole="header" type="smallBold" themeColor="textSecondary" style={styles.secao}>
           COMPARTILHAR
         </ThemedText>
         <SeletorSegmentado
+          rotulo="Compartilhar versículo"
           opcoes={LINK_COMPARTILHAR}
           valor={linkNoCompartilhar ? 'com' : 'sem'}
           onChange={(v) => alterar({ linkNoCompartilhar: v === 'com' })}
@@ -125,17 +136,21 @@ export default function Ajustes() {
             : 'Ao compartilhar um versículo, vai só o texto e a referência.'}
         </ThemedText>
         <Pressable
+          accessibilityRole="button"
           style={[styles.botao, { backgroundColor: theme.backgroundElement }]}
           onPress={() => void compartilharApp()}>
           <ThemedText>Compartilhar o app com alguém</ThemedText>
         </Pressable>
         <Pressable
+          accessibilityRole="button"
+          accessibilityHint="Abre a Play Store"
           style={[styles.botao, { backgroundColor: theme.backgroundElement }]}
           onPress={() => void abrirAvaliacao()}>
           <ThemedText>Avaliar na Play Store</ThemedText>
         </Pressable>
 
         <Pressable
+          accessibilityRole="button"
           style={[styles.sobre, { backgroundColor: theme.backgroundElement }]}
           onPress={() => router.push('/sobre')}>
             <ThemedText>Sobre o app e créditos da tradução</ThemedText>
@@ -149,6 +164,10 @@ const LIGADO: { valor: 'nao' | 'sim'; rotulo: string }[] = [
   { valor: 'nao', rotulo: 'Desligado' },
   { valor: 'sim', rotulo: 'Ligado' },
 ];
+
+function formatarHora({ hora, minuto }: Lembrete) {
+  return `${String(hora).padStart(2, '0')}:${String(minuto).padStart(2, '0')}`;
+}
 
 function SecaoLembrete() {
   const theme = useTheme();
@@ -164,17 +183,18 @@ function SecaoLembrete() {
   // Passos de 30 min, dando a volta no dia.
   function mudarHora(delta: number) {
     const total = (lembrete.hora * 60 + lembrete.minuto + delta + 24 * 60) % (24 * 60);
-    void alterar({ ...lembrete, hora: Math.floor(total / 60), minuto: total % 60 });
+    const novo = { ...lembrete, hora: Math.floor(total / 60), minuto: total % 60 };
+    AccessibilityInfo.announceForAccessibility(`Lembrete às ${formatarHora(novo)}`);
+    void alterar(novo);
   }
-
-  const horario = `${String(lembrete.hora).padStart(2, '0')}:${String(lembrete.minuto).padStart(2, '0')}`;
 
   return (
     <>
-      <ThemedText type="smallBold" themeColor="textSecondary" style={styles.secao}>
+      <ThemedText accessibilityRole="header" type="smallBold" themeColor="textSecondary" style={styles.secao}>
         LEMBRETE DIÁRIO DE LEITURA
       </ThemedText>
       <SeletorSegmentado
+        rotulo="Lembrete diário"
         opcoes={LIGADO}
         valor={lembrete.ativo ? 'sim' : 'nao'}
         onChange={(v) => void alterar({ ...lembrete, ativo: v === 'sim' })}
@@ -183,7 +203,7 @@ function SecaoLembrete() {
         <View style={styles.linhaFonte}>
           <BotaoPasso rotulo="−" acessivel="Lembrete mais cedo" onPress={() => mudarHora(-30)} />
           <ThemedText type="subtitle" style={{ color: theme.text }}>
-            {horario}
+            {formatarHora(lembrete)}
           </ThemedText>
           <BotaoPasso rotulo="+" acessivel="Lembrete mais tarde" onPress={() => mudarHora(30)} />
         </View>
@@ -201,10 +221,11 @@ function BotaoPasso({ rotulo, acessivel, onPress }: { rotulo: string; acessivel:
   const theme = useTheme();
   return (
     <Pressable
+      accessibilityRole="button"
       accessibilityLabel={acessivel}
       style={[styles.botaoFonte, { backgroundColor: theme.backgroundElement }]}
       onPress={onPress}>
-      <ThemedText type="smallBold" style={{ fontSize: 22 }}>
+      <ThemedText type="smallBold" style={{ fontSize: 22, lineHeight: 28 }}>
         {rotulo}
       </ThemedText>
     </Pressable>
@@ -219,10 +240,15 @@ function BotaoFonte({ delta, rotulo }: { delta: number; rotulo: string }) {
   return (
     <Pressable
       disabled={desativado}
-      accessibilityLabel={delta > 0 ? 'Aumentar fonte' : 'Diminuir fonte'}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: desativado }}
+      accessibilityLabel={delta > 0 ? 'Aumentar letra' : 'Diminuir letra'}
       style={[styles.botaoFonte, { backgroundColor: theme.backgroundElement, opacity: desativado ? 0.4 : 1 }]}
-      onPress={() => alterar({ fonte: novo })}>
-      <ThemedText type="smallBold" style={{ fontSize: delta > 0 ? 22 : 15 }}>
+      onPress={() => {
+        alterar({ fonte: novo });
+        AccessibilityInfo.announceForAccessibility(`Letra ${novo}`);
+      }}>
+      <ThemedText type="smallBold" style={{ fontSize: delta > 0 ? 22 : 15, lineHeight: 28 }}>
         {rotulo}
       </ThemedText>
     </Pressable>
@@ -235,13 +261,13 @@ const styles = StyleSheet.create({
   secao: { marginTop: Spacing.three },
   linhaFonte: { flexDirection: 'row', alignItems: 'center', gap: Spacing.four },
   botaoFonte: {
-    width: 56,
-    height: 48,
+    minWidth: 56,
+    minHeight: 48,
     borderRadius: Spacing.two,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  numero: { fontSize: 12, fontWeight: 700 },
+  numero: { fontWeight: 700 },
   sobre: { marginTop: Spacing.five, padding: Spacing.three, borderRadius: Spacing.two },
   botao: { padding: Spacing.three, borderRadius: Spacing.two },
 });

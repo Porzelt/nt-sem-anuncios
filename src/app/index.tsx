@@ -10,7 +10,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { alternarLido, todosLidos } from '@/lib/lidos';
 import { buscarLivro, GRUPOS, LIVROS, TOTAL_CAPITULOS, type Livro } from '@/lib/livros';
 import { ajustarPosicaoAoAlternar, lerPosicao, type Posicao } from '@/lib/posicao';
-import { devePedirAvaliacao, pedirAvaliacao } from '@/lib/avaliacao';
+import { devePedirAoVoltar, pedirAvaliacao } from '@/lib/avaliacao';
 import { lerOfensiva, marcoDe, marcoParaCelebrar, proximoMarco, type Marco } from '@/lib/ofensiva';
 import { TEMAS } from '@/lib/temas';
 
@@ -19,12 +19,9 @@ const GRUPOS_COM_LIVROS = GRUPOS.map((g) => {
   return { ...g, livros, capitulos: livros.reduce((soma, l) => soma + l.capitulos, 0) };
 });
 
-/** Comemora um marco da ofensiva; é também o momento do convite para avaliar. */
+/** Comemora um marco da ofensiva. */
 function celebrarMarco(marco: Marco) {
-  const pedir = devePedirAvaliacao(marco.dias);
-  Alert.alert(`🔥 ${marco.nome}`, marco.celebracao, [
-    { text: 'OK', onPress: pedir ? () => void pedirAvaliacao(marco.dias) : undefined },
-  ]);
+  Alert.alert(`🔥 ${marco.nome}`, marco.celebracao, [{ text: 'OK' }]);
 }
 
 export default function Inicio() {
@@ -49,11 +46,22 @@ export default function Inicio() {
       setOfensiva(o);
       const novo = marcoParaCelebrar(o.atual);
       if (novo) celebrarMarco(novo);
+      if (!devePedirAoVoltar(!!novo)) return;
+      // Espera a troca de tela terminar; se a pessoa já saiu do início, desiste.
+      const t = setTimeout(() => void pedirAvaliacao(), 800);
+      return () => clearTimeout(t);
     }, []),
   );
 
   const lidosNoLivro = (livro: Livro) => lidos[livro.id]?.length ?? 0;
   const totalLidos = LIVROS.reduce((soma, l) => soma + lidosNoLivro(l), 0);
+
+  function descricaoFalada(livro: Livro) {
+    const n = lidosNoLivro(livro);
+    if (n === livro.capitulos) return `${livro.nome}, lido`;
+    if (n > 0) return `${livro.nome}, ${n} de ${livro.capitulos} capítulos lidos`;
+    return `${livro.nome}, ${descricao(livro)}`;
+  }
 
   function descricao(livro: Livro) {
     const n = lidosNoLivro(livro);
@@ -95,19 +103,22 @@ export default function Inicio() {
   const cabecalho = (
     <View style={styles.cabecalho}>
       <Pressable
-        accessibilityRole="search"
+        accessibilityRole="button"
+        accessibilityLabel="Buscar no Novo Testamento"
         style={[styles.busca, { backgroundColor: theme.backgroundElement }]}
         onPress={() => router.push('/busca')}>
         <ThemedText themeColor="textSecondary">Buscar no Novo Testamento…</ThemedText>
       </Pressable>
 
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${posicao ? 'Continuar lendo' : 'Comece por aqui'}: ${livroDestino.nome} ${destino.capitulo}`}
         style={({ pressed }) => [
           styles.destaque,
           { backgroundColor: theme.tint, opacity: pressed ? 0.85 : 1 },
         ]}
         onPress={() => router.push(`/${destino.livro}/${destino.capitulo}`)}>
-        <ThemedText type="small" style={{ color: theme.tintText, opacity: 0.85 }}>
+        <ThemedText type="small" style={{ color: theme.tintText }}>
           {posicao ? 'Continuar lendo' : 'Comece por aqui'}
         </ThemedText>
         <ThemedText style={[styles.destaqueTitulo, { color: theme.tintText, fontFamily: FonteLeitura.titulo }]}>
@@ -119,7 +130,8 @@ export default function Inicio() {
       </Pressable>
 
       <Pressable
-        accessibilityLabel={`${diasSeguidos}. ${mensagemOfensiva}. Toque para ver sua leitura.`}
+        accessibilityRole="button"
+        accessibilityLabel={`${diasSeguidos}.${marco ? ` Marco: ${marco.nome}.` : ''} ${mensagemOfensiva}. Toque para ver sua leitura.`}
         style={({ pressed }) => [
           styles.ofensiva,
           {
@@ -134,7 +146,7 @@ export default function Inicio() {
             ? () => {
                 const seguinte = proximoMarco(ofensiva.atual)?.dias ?? 0;
                 setOfensiva({ ...ofensiva, atual: seguinte });
-                // Mostra a comemoração (com o convite, se ainda couber) para testar.
+                // Mostra a comemoração para testar.
                 const marcoSimulado = marcoDe(seguinte);
                 if (marcoSimulado) celebrarMarco(marcoSimulado);
               }
@@ -146,8 +158,11 @@ export default function Inicio() {
             {ofensiva.recorde > 1 ? `${diasSeguidos} · recorde ${ofensiva.recorde}` : diasSeguidos}
           </ThemedText>
           {marco && (
-            <ThemedText type="smallBold" style={{ color: marco.cor }}>
-              {`✦ ${marco.nome}`}
+            <ThemedText type="smallBold">
+              <ThemedText type="smallBold" style={{ color: marco.cor }}>
+                {'✦ '}
+              </ThemedText>
+              {marco.nome}
             </ThemedText>
           )}
           <ThemedText type="small" style={{ color: ofensiva.leuHoje ? theme.lidoTexto : theme.textSecondary }}>
@@ -169,13 +184,18 @@ export default function Inicio() {
       </View>
 
       <View style={styles.temas}>
-        <ThemedText type="smallBold" themeColor="textSecondary" style={styles.tituloTemas}>
+        <ThemedText
+          accessibilityRole="header"
+          type="smallBold"
+          themeColor="textSecondary"
+          style={styles.tituloTemas}>
           PARA MOMENTOS DE…
         </ThemedText>
         <View style={styles.chips}>
           {TEMAS.map((t) => (
             <Pressable
               key={t.id}
+              accessibilityRole="button"
               accessibilityLabel={`${t.nome}: ${t.oferece}`}
               style={({ pressed }) => [
                 styles.chip,
@@ -238,6 +258,21 @@ export default function Inicio() {
           const n = lidosNoLivro(item);
           return (
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={descricaoFalada(item)}
+              accessibilityActions={
+                item.capitulos === 1
+                  ? [
+                      {
+                        name: 'longpress',
+                        label: n === item.capitulos ? 'Desmarcar como lido' : 'Marcar como lido',
+                      },
+                    ]
+                  : undefined
+              }
+              onAccessibilityAction={(e) => {
+                if (e.nativeEvent.actionName === 'longpress') segurar(item);
+              }}
               style={({ pressed }) => [
                 styles.item,
                 { borderLeftColor: theme.backgroundSelected },
@@ -271,6 +306,8 @@ const styles = StyleSheet.create({
   tituloTemas: { letterSpacing: 1, paddingHorizontal: Spacing.one },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   chip: {
+    minHeight: 48,
+    justifyContent: 'center',
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     borderRadius: 999,

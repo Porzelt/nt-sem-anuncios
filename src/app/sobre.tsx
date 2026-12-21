@@ -7,7 +7,11 @@ import { Spacing } from '@/constants/theme';
 
 function LinkExterno({ url, children }: { url: string; children: string }) {
   return (
-    <ThemedText themeColor="tint" onPress={() => Linking.openURL(url)}>
+    <ThemedText
+      accessibilityRole="link"
+      themeColor="tint"
+      style={styles.link}
+      onPress={() => Linking.openURL(url)}>
       {children}
     </ThemedText>
   );
@@ -28,7 +32,7 @@ export default function Sobre() {
           Este app não tem vínculo com nenhuma igreja, denominação ou editora.
         </ThemedText>
 
-        <ThemedText type="smallBold" themeColor="textSecondary" style={styles.secao}>
+        <ThemedText accessibilityRole="header" type="smallBold" themeColor="textSecondary" style={styles.secao}>
           TRADUÇÃO
         </ThemedText>
         <ThemedText>
@@ -49,7 +53,7 @@ export default function Sobre() {
           tradutor para dar sentido em português) aparecem em itálico.
         </ThemedText>
 
-        <ThemedText type="smallBold" themeColor="textSecondary" style={styles.secao}>
+        <ThemedText accessibilityRole="header" type="smallBold" themeColor="textSecondary" style={styles.secao}>
           FONTES
         </ThemedText>
         <ThemedText>
@@ -66,4 +70,5 @@ const styles = StyleSheet.create({
   tela: { flex: 1 },
   conteudo: { padding: Spacing.four, gap: Spacing.three },
   secao: { marginTop: Spacing.three },
+  link: { paddingVertical: 12 },
 });

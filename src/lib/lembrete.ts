@@ -7,6 +7,7 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import Storage from 'expo-sqlite/kv-store';
 import { Alert, Platform } from 'react-native';
 
+import { adiarPedido } from '@/lib/avaliacao';
 import { lerOfensiva } from '@/lib/ofensiva';
 
 // Carregado sob demanda e nunca no Expo Go (falta um módulo nativo lá e o
@@ -74,6 +75,7 @@ export async function salvarLembrete(lembrete: Lembrete): Promise<boolean> {
 export function convidarLembreteUmaVez() {
   if (Storage.getItemSync(CHAVE_CONVITE) || lerLembrete().ativo) return;
   Storage.setItemSync(CHAVE_CONVITE, '1');
+  adiarPedido();
   Alert.alert(
     'Primeiro capítulo lido! 🔥',
     'Quer um lembrete diário às 21h para manter a leitura? Ele só aparece nos dias em que você ainda não leu. Dá para mudar o horário em Ajustes (Aa).',

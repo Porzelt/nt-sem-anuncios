@@ -17,6 +17,7 @@ import { Spacing } from '@/constants/theme';
 import { useFonteLeitura } from '@/hooks/use-fonte-leitura';
 import { useTheme } from '@/hooks/use-theme';
 import { buscar, montarIndice, MINIMO_CARACTERES, type Resultado, type Versiculo } from '@/lib/busca';
+import { referenciaFalada } from '@/lib/fala';
 import { buscarLivro, LIVROS } from '@/lib/livros';
 import { carregarLivro } from '@/lib/texto';
 
@@ -59,6 +60,7 @@ export default function Busca() {
       <KeyboardAvoidingView style={styles.tela} behavior="padding">
         <View style={styles.campoArea}>
           <TextInput
+            accessibilityLabel="Buscar no Novo Testamento"
             value={consulta}
             onChangeText={setConsulta}
             placeholder="Palavra ou frase"
@@ -69,7 +71,7 @@ export default function Busca() {
             style={[styles.campo, { backgroundColor: theme.backgroundElement, color: theme.text }]}
           />
           {!curta && indice && (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText accessibilityLiveRegion="polite" type="small" themeColor="textSecondary">
               {total === 0
                 ? 'Nenhum versículo encontrado.'
                 : total > resultados.length
@@ -94,6 +96,8 @@ export default function Busca() {
             contentContainerStyle={styles.lista}
             renderItem={({ item }) => (
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${referenciaFalada(buscarLivro(item.livro)!.nome, item.capitulo, item.versiculo)}. ${item.texto}`}
                 style={({ pressed }) => [styles.item, pressed && { backgroundColor: theme.backgroundSelected }]}
                 onPress={() => router.push(`/${item.livro}/${item.capitulo}?v=${item.versiculo}`)}>
                 <ThemedText type="smallBold">
