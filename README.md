@@ -37,7 +37,7 @@ Todo app bíblico gratuito que encontrei tinha anúncios, exigia conta ou coleta
 ## Privacidade como requisito de engenharia
 
 - **Nenhuma permissão de rede.** O `app.json` bloqueia `INTERNET` e as permissões padrão que o Expo injeta (armazenamento, `AD_ID`, `SYSTEM_ALERT_WINDOW`…), e o manifesto final de cada build é conferido
-- O texto vai empacotado no app; tudo o que o usuário gera (posição, lidos, preferências) fica só no aparelho (`expo-sqlite/kv-store`)
+- O texto vai empacotado no app; tudo o que o usuário gera (posição, lidos, preferências) fica no aparelho (`expo-sqlite/kv-store`) e, se o usuário tiver o backup do Android ligado, na conta Google dele; o desenvolvedor não recebe nada
 - Formulário de segurança de dados da Play Store: **não coleta dados**
 
 ## Stack e arquitetura
