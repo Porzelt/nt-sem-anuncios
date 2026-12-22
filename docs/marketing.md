@@ -42,7 +42,9 @@ seguidos com 12 marcos, lembrete diário e compartilhar versículo.
 - Contas (21/12/2026): perfis dedicados ao app, `@ntsemanuncios`. YouTube e
   TikTok prontos; Instagram falta criar. Os perfis pessoais só repostam.
 - No app: compartilhar versículo leva assinatura com link; botão "Compartilhar
-  o app"; janela de avaliação do Google nos marcos de 3, 14 e 50 dias.
+  o app"; janela de avaliação do Google. Na 1.4.1, nos marcos de
+  3, 14 e 50 dias seguidos; a partir da 1.5.0, no 3º, 10º e 30º dia de uso, com
+  60 dias entre pedidos (`docs/regra-avaliacao.md`).
 - YouTube (25/11): sugeridos comentários em vídeos sobre leitura bíblica —
   sem link (YouTube esconde), dizendo "eu fiz", variando o texto, só em vídeos
   assistidos; e ideia de contatar canais pequenos/médios para indicarem de graça.

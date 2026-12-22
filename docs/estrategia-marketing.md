@@ -33,7 +33,7 @@ número passar de 180 até 08/02, subimos a meta para 300.
 | Vídeos curtos (Reels, Shorts, TikTok) | `produtor-videos-curtos` | Pauta semanal: roteiro, texto na tela, legenda e hashtags por plataforma | Visualizações, toques na bio, instalações utm `instagram`/`youtube`/`tiktok` |
 | Comunidades (igrejas, células, amigos, canais do YouTube) | `relacoes-comunidades` | Mensagens personalizadas, uma por grupo ou pessoa, com utm por canal | Respostas, indicações, instalações por utm |
 | Loja e métricas | `analista-loja-metricas` | Lê os números que o usuário traz, mede cada canal, propõe ajustes na ficha | Visitantes da loja, conversão, aquisições por origem |
-| Ciclo dentro do app | `diretor-marketing` (com o `desenvolvedor` quando houver código) | Compartilhar versículo, "Compartilhar o app", janela oficial de avaliação nos marcos | Instalações utm `versiculo` e `convite`, nota e número de avaliações |
+| Ciclo dentro do app | `diretor-marketing` (com o `desenvolvedor` quando houver código) | Compartilhar versículo, "Compartilhar o app", janela oficial de avaliação (regra em `docs/regra-avaliacao.md`) | Instalações utm `versiculo` e `convite`, nota e número de avaliações |
 
 O diretor revisa tudo antes de chegar ao usuário, junta a semana numa lista
 única e decide o corte de canal.
@@ -80,7 +80,7 @@ Aquisição; e Estatísticas.
 2. Ativos/mês.
 3. Visitantes da página da loja e conversão.
 4. Aquisições por origem (utm_source): `instagram`, `youtube`, `tiktok`,
-   `whatsapp`, `amigos`, `igreja`, `linkedin`, `versiculo`, `convite`.
+   `familia`, `amigos`, `igreja`, `linkedin`, `versiculo`, `convite`.
 5. Nota média e número de avaliações.
 6. Das redes: visualizações e toques no link da bio de cada vídeo.
 
@@ -110,7 +110,7 @@ Tarefas do usuário, em ordem:
 3. **Qua 23/12 (25 min):** gravar e postar o Vídeo 2 "Modo avião", entre 19h
    e 21h.
 4. **Qui 24 ou sex 25/12 (15 min):** mandar a mensagem de família pelo
-   WhatsApp (`docs/divulgacao.md`, seção 1, utm `whatsapp`), uma pessoa ou
+   WhatsApp (`docs/divulgacao.md`, seção 1, utm `familia`), uma pessoa ou
    grupo de cada vez, com um toque pessoal de Natal.
 5. **Sáb 26/12 (25 min):** gravar e postar o Vídeo 3 "Ansiedade", entre 10h
    e 12h. Sem dizer que o app trata ansiedade.
