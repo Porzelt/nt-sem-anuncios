@@ -16,7 +16,7 @@ sem-anuncios-sem-rastreamento · respeita-decisoes · alinha-com-marketing · re
 Retenção de 30 dias, nota média, falhas/ANRs abaixo dos limites do Google Play, zero regressões em produção.
 
 ## Estado atual (21/12/2026)
-- App na versão 1.4.1 (versionCode 11), Expo SDK 58.
+- App na versão 1.5.0 (versionCode 13) em produção desde 22/12/2026, Expo SDK 58.
 - Equipe contratada em 21/12/2026: engenheiro-qualidade e designer-ux-acessibilidade.
 - Rede de segurança pronta: `npm run verificar` (tipos, lint, 94 testes, dados bíblicos) e `npm run conferir-manifesto`, este ainda não testado com um .aab real.
 - Gargalo: leitura pouco acessível pelo TalkBack.
@@ -37,8 +37,8 @@ Retenção de 30 dias, nota média, falhas/ANRs abaixo dos limites do Google Pla
 - **Regra de avaliação nova:** aprovada pelo usuário e implementada na 1.5.0 (`docs/regra-avaliacao.md`). Falta avisar o diretor-marketing (`docs/marketing.md` ainda cita os marcos de 3, 14 e 50 dias) e conferir pela faixa de teste interno.
 
 ## Próximos passos
-1. Com o diretor-marketing: trocar em `docs/loja-textos.md` "Seu progresso fica salvo apenas no seu celular" por "Seu progresso fica salvo no seu celular, e nós não temos acesso a ele"; o usuário atualiza na Play Console.
-2. Seguir o checklist com o .aab da 1.5.0: manifesto, teste interno (lembrete e janela de avaliação), teste fechado, produção.
+1. Acompanhar falhas e ANRs da 1.5.0 até 29/12/2026. A Play Console também recomenda revisar APIs descontinuadas de tela de ponta a ponta (não bloqueia).
+2. Confirmar que a nova descrição da loja foi aprovada.
 3. Depois do lançamento: `npx expo install --check` aponta atualizações do SDK 58 (React Native 0.88.2, expo 58.1); atualizar e testar em versão própria.
 4. Pedir ao usuário a decisão sobre o botão "Capítulo anterior" (item L11 da auditoria).
 5. Com o designer, preparar para o usuário a decisão sobre as três funções do backlog, com a opinião do diretor-marketing sobre qual atrai mais.
@@ -54,7 +54,7 @@ Retenção de 30 dias, nota média, falhas/ANRs abaixo dos limites do Google Pla
 - O lembrete muda de 30 em 30 min e não avisa em dia com leitura: o roteiro do checklist testa o lembrete antes de marcar capítulo.
 
 ## Histórico
-- **22/12/2026:** usuário testou a 1.5.0 (13) e mandou promover. Enviada para revisão em produção (100%, 171 instalações ativas). Próximo: confirmar a aprovação e acompanhar falhas e ANRs por uma semana.
+- **22/12/2026:** usuário testou a 1.5.0 (13) e mandou promover. Enviada para revisão em produção (100%, 171 instalações ativas). Aprovada e publicada no mesmo dia. Frase do progresso trocada na loja e enviada para revisão. Próximo: acompanhar falhas e ANRs até 29/12/2026.
 - **21/12/2026:** 1.5.0 (13) publicada no teste interno (Play Console sem erros nem avisos; 17,2 MB para novas instalações).
 - **21/12/2026:** build 1.5.0 (13) pronto, só com as 4 permissões aprovadas.
 - **21/12/2026:** build 1.5.0 (12) reprovado no manifesto e descartado; permissão de origem da instalação bloqueada, novo build com versionCode 13.
