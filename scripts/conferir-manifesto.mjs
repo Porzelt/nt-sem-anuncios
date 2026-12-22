@@ -26,7 +26,12 @@ const APROVADAS_POR_BIBLIOTECA = [
 ];
 
 // Nunca, mesmo que alguém as aprove por engano: quebram a promessa do app.
-const SEMPRE_PROIBIDAS = ['android.permission.INTERNET', 'com.google.android.gms.permission.AD_ID'];
+const SEMPRE_PROIBIDAS = [
+  'android.permission.INTERNET',
+  'com.google.android.gms.permission.AD_ID',
+  // Origem da instalação; vem do expo-application (por expo-notifications).
+  'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
+];
 
 /** Lista aprovada e lista proibida, derivadas do app.json. */
 export function regrasDoAppJson(appJson = JSON.parse(readFileSync(join(raiz, 'app.json'), 'utf8'))) {

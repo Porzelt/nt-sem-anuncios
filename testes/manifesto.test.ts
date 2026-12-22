@@ -156,6 +156,7 @@ describe('conferir-manifesto', () => {
     const { aprovadas, proibidas } = regrasDoAppJson();
     assert.ok(proibidas.has('android.permission.INTERNET'));
     assert.ok(proibidas.has('com.google.android.gms.permission.AD_ID'));
+    assert.ok(proibidas.has('com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE'));
     assert.ok(proibidas.has('android.permission.READ_APP_BADGE'));
     for (const p of ATUAIS) assert.ok(aprovadas.has(p), p);
   });

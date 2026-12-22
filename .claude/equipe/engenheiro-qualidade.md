@@ -31,11 +31,12 @@ Comandos:
 
 ## Próximos passos
 1. Desenvolvedor revisa a tarefa 1 (arquivos no histórico abaixo) e decide sobre o achado de `capituloSeguinte` (ver notas).
-2. Conferir o manifesto do próximo .aab que o usuário baixar. Se aparecer permissão legítima que não está em `APROVADAS_POR_BIBLIOTECA` (`scripts/conferir-manifesto.mjs`), levar ao desenvolvedor/usuário antes de incluir. A lista foi montada a partir do PROJETO.md, ainda não foi testada contra um .aab real.
+2. Conferir o manifesto do próximo .aab que o usuário baixar. Se aparecer permissão legítima que não está em `APROVADAS_POR_BIBLIOTECA` (`scripts/conferir-manifesto.mjs`), levar ao desenvolvedor/usuário antes de incluir. Primeiro .aab real conferido em 21/12/2026 (1.5.0, 12): reprovado pela permissão de origem da instalação.
 3. Rodar o roteiro de 10 minutos (`docs/checklist-lancamento.md`) com o usuário na próxima versão e anotar os tempos (abertura, Mateus 26, primeira busca) como linha de base de desempenho.
 4. Quando houver função nova em `src/lib/`, escrever os testes junto (antes do build).
 
 ## Decisões e notas
+- **Origem da instalação:** `BIND_GET_INSTALL_REFERRER_SERVICE` vem de `expo-notifications` → `expo-application` → `installreferrer`. O app não usa. O usuário mandou bloquear; está em `blockedPermissions` e em `SEMPRE_PROIBIDAS`.
 - **Imports do Expo nos testes:** nenhum código de `src/lib/` foi alterado. `testes/registrar.mjs` (carregado com `--import`) usa `module.registerHooks` do Node 24 para resolver `@/` → `src/`, completar `.ts` em imports sem extensão e trocar `expo-sqlite/kv-store`, `expo-store-review` e `@/lib/lembrete` por substitutos em `testes/falsos/`. Os hooks rodam na mesma thread, então o teste importa o substituto (ex.: `./falsos/kv-store` → `limparArmazenamento()`) e vê o mesmo estado que o app. Para um módulo novo do Expo, acrescente em `SUBSTITUTOS`.
 - **tsc:** o `tsconfig.json` da raiz exclui `testes/` (os tipos do Node não vazam para o app); `testes/tsconfig.json` estende o da raiz com `types: ["node"]`. Por isso `npm run tipos` roda os dois.
 - **Datas nos testes:** `mock.timers` (API Date) para simular dia/hora; `process.env.TZ` para fuso (o Node relê na hora, também no Windows).

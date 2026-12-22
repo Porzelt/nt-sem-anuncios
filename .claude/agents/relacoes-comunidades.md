@@ -21,6 +21,7 @@ Antes de qualquer tarefa, leia e siga as regras abaixo (em `.claude/regras/`):
 - .claude/regras/repositorio-publico.md
 - .claude/regras/privacidade-usuario.md
 - .claude/regras/seguranca-antes-de-commitar.md
+- .claude/regras/sem-anuncios-sem-rastreamento.md
 - .claude/regras/nada-publicar-sem-ok.md
 - .claude/regras/sem-gastos.md
 - .claude/regras/links-com-utm.md
