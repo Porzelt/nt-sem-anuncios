@@ -38,6 +38,9 @@ número passar de 180 até 08/02, subimos a meta para 300.
 O diretor revisa tudo antes de chegar ao usuário, junta a semana numa lista
 única e decide o corte de canal.
 
+**Contas (decidido em 21/12/2026):** perfis dedicados ao app, separados dos
+pessoais, por privacidade e clareza. Os perfis pessoais só repostam.
+
 ## 3. Cronograma semana a semana
 
 Tempo do usuário por semana: no máximo 2 a 3 horas. Gravar um vídeo leva
@@ -46,7 +49,7 @@ personalizada, 5 a 10 minutos.
 
 | Sem. | Datas | Equipe entrega | Usuário faz (≈ tempo) | Observação |
 |---|---|---|---|---|
-| 1 | 22–28/12 | Pauta da semana 1 e mensagens (prontas) | Links na bio; grava e posta 3 vídeos; manda 2 mensagens a família/igreja (2h30) | Natal: tema "presente que não tem anúncio" funciona bem na família |
+| 1 | 22–28/12 | Pauta da semana 1 e mensagens (prontas) | Cria o perfil do app no Instagram (YouTube e TikTok prontos); grava e posta 3 vídeos; manda 2 mensagens a família/igreja (2h30) | Natal: tema "presente que não tem anúncio" funciona bem na família |
 | 2 | 29/12–04/01 | Pauta semana 2 (2 vídeos: "ano novo, leitura nova" e ofensiva de dias seguidos) | Grava e posta 2 vídeos; 1 mensagem para a família pelo WhatsApp (1h30) | Ano-Novo: resoluções de leitura. Semana leve de propósito |
 | 3 | 05–11/01 | Analista: primeira leitura por utm. Pauta semana 3 (2 vídeos). Lista de 5 canais do YouTube | Traz os números da Play Console (ter 05/01); grava e posta 2 vídeos; 3 comentários no YouTube (2h30) | Primeira medição |
 | 4 | 12–18/01 | Pauta semana 4 (2 vídeos). Mensagem para o grupo de amigos revisada | Posta 2 vídeos; envia a mensagem no grupo de amigos (se o grupo permitir); 2 e-mails para canais (2h30) | |
@@ -97,11 +100,13 @@ Já pronto:
   família, igreja, amigos e canais do YouTube, com utm.
 
 Tarefas do usuário, em ordem:
-1. **Seg 21/12 ou ter 22/12 de manhã (10 min):** colocar o link com utm na
-   bio do Instagram (`instagram`), do TikTok (`tiktok`) e na descrição do
-   canal do YouTube (`youtube`). Os links estão no topo da pauta.
+1. **Seg 21/12 ou ter 22/12, antes das 19h (5 min):** criar o perfil do app
+   no Instagram (`@ntsemanuncios`, se estiver livre) e pôr no campo de link
+   o link com utm `instagram`. Nome, bio e link estão no topo da pauta.
+   YouTube e TikTok já estão prontos.
 2. **Ter 22/12 (25 min):** gravar e postar o Vídeo 1 "Bíblia sem anúncio",
-   entre 19h e 21h, nas 3 plataformas.
+   entre 19h e 21h, nas 3 plataformas. Se o Instagram não estiver pronto,
+   postar no YouTube e no TikTok e repostar nele depois.
 3. **Qua 23/12 (25 min):** gravar e postar o Vídeo 2 "Modo avião", entre 19h
    e 21h.
 4. **Qui 24 ou sex 25/12 (15 min):** mandar a mensagem de família pelo

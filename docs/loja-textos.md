@@ -27,7 +27,7 @@ O QUE VOCÊ ENCONTRA
 • A tela não apaga enquanto você lê
 
 PRIVACIDADE
-O app não coleta nenhum dado e nem tem permissão para acessar a internet. Seu progresso fica salvo apenas no seu celular.
+O app não coleta nenhum dado e nem tem permissão para acessar a internet. Seu progresso fica salvo no seu celular, e nós não temos acesso a ele.
 
 TRADUÇÃO
 Texto: A Bíblia Livre (BLIVRE), Copyright © Diego Santos, Mario Sérgio e Marco Teles, distribuída sob a licença Creative Commons Atribuição 3.0 Brasil (CC BY 3.0 BR).

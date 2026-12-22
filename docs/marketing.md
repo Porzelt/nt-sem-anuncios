@@ -39,6 +39,8 @@ seguidos com 12 marcos, lembrete diário e compartilhar versículo.
   lnkd.in não tinha utm — próximos posts usar utm `linkedin`). Post 9 no backlog.
 - Instagram: post com o cartaz QR preparado; link na bio (usuário coloca pelo
   celular). Legenda manda "tocar no link da minha bio".
+- Contas (21/12/2026): perfis dedicados ao app, `@ntsemanuncios`. YouTube e
+  TikTok prontos; Instagram falta criar. Os perfis pessoais só repostam.
 - No app: compartilhar versículo leva assinatura com link; botão "Compartilhar
   o app"; janela de avaliação do Google nos marcos de 3, 14 e 50 dias.
 - YouTube (25/11): sugeridos comentários em vídeos sobre leitura bíblica —
@@ -51,6 +53,29 @@ seguidos com 12 marcos, lembrete diário e compartilhar versículo.
 - Medir canais e abandonar o que não rende.
 - Igrejas, células, grupos de estudo; públicos: idosos (letra grande), quem
   lê sem internet, quem não quer anúncios.
+
+## `captador-youtube` (criado em 21/12/2026: `.claude/agents/captador-youtube.md`)
+- **Função:** trazer inscritos para o canal @ntsemanuncios e usuários para o
+  app a partir do público de vídeos do YouTube em que **Douglas Viegas
+  (Poderosíssimo Ninja)** aparece como convidado.
+- **Por quê:** o app foi inspirado no modo dele de ler a Bíblia (relato do
+  autor). Quem assiste a esses vídeos é usuário em potencial.
+- **Fase 1:** só vídeos com ele. Listar os vídeos em que a leitura da Bíblia é
+  assunto (link, canal, data, visualizações, trecho), priorizar os recentes e
+  com comentários ativos, e preparar um comentário próprio para cada um.
+- **Fase 2:** ampliar para outros youtubers do nicho, um por vez, só depois de
+  a fase 1 mostrar resultado.
+- **Entregas:** lista de vídeos priorizada; comentários prontos; ideias de
+  Shorts sobre esse modo de leitura (com o `produtor-videos-curtos`).
+- **Limites:** o usuário assiste ao vídeo e posta; comentário sem link, dizendo
+  "eu fiz o app", texto diferente em cada um, poucos por semana. Nunca sugerir
+  que ele apoia, indica ou participa do app; não usar imagem, voz ou trecho de
+  vídeo dele sem autorização. "Inspirado em" só como relato pessoal do autor.
+- **Divisão:** o `captador-youtube` fala com o público nos comentários; o
+  `relacoes-comunidades` fala com os donos dos canais. Convite direto ao
+  Douglas Viegas fica com o `relacoes-comunidades`.
+- **Métrica:** inscritos do canal, respostas aos comentários e aquisições na
+  semana. Comentário sem link não gera utm: comparar com as semanas sem ação.
 
 ## Regras (não negociáveis)
 - **Nunca** avaliações falsas, incentivadas ou trocadas por algo.
